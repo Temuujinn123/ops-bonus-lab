@@ -1,0 +1,68 @@
+#!/bin/bash
+
+CONT=1
+COUNT=0
+LEN=4
+
+for ((i = 0; i < LEN; i++)); do
+  ANS[i]=$((RANDOM % 10))
+done
+
+for ((i = 0; i < LEN; i++)); do
+  echo "${ANS[i]}"
+done
+
+until [[ $CONT -eq 0 ]]; do
+  GUESS_LEN=0
+
+  until [[ $GUESS_LEN -eq 4 ]]; do
+    tput setaf 14
+    read -p "Enter your guess: " GUESS
+    tput sgr0
+
+    GUESS_LEN=0
+
+    for X in $GUESS; do
+      ((GUESS_LEN++))
+    done
+
+    if [[ $GUESS_LEN -ne 4 ]]; then
+      tput setaf 1
+      echo Enter 4 guess with space between them. \(0-9\)
+      tput sgr0
+    fi
+  done
+
+  J=0
+  CORR=0
+  CORR_WRONG=0
+
+  for X in $GUESS; do
+    for ((i = 0; i < LEN; i++)); do
+      if [[ ${ANS[i]} -eq $X && i -eq J ]]; then
+        ((CORR++))
+        break
+      elif [[ ${ANS[i]} -eq $X ]]; then
+        ((CORR_WRONG++))
+        break
+      fi
+    done
+
+    ((J++))
+  done
+
+  if [[ $CORR -eq 4 ]]; then
+    tput setaf 2
+    echo You guessed all correct!
+    echo It took $COUNT guesses!
+    tput sgr0
+    CONT=0
+  else
+    tput setaf 2
+    echo Correct answer in correct position: $CORR
+    tput setaf 1
+    echo Correct answer in wrong position: $CORR_WRONG
+    tput sgr0
+    ((COUNT++))
+  fi
+done
