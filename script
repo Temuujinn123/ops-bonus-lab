@@ -1,5 +1,7 @@
 #!/bin/bash
 
+clear
+
 CONT=1
 COUNT=0
 LEN=4
@@ -15,7 +17,7 @@ done
 until [[ $CONT -eq 0 ]]; do
   GUESS_LEN=0
 
-  until [[ $GUESS_LEN -eq 4 ]]; do
+  until [[ $GUESS_LEN -eq $LEN ]]; do
     tput setaf 14
     read -p "Enter your guess: " GUESS
     tput sgr0
@@ -33,16 +35,22 @@ until [[ $CONT -eq 0 ]]; do
     fi
   done
 
+  for ((i = 0; i < LEN; i++)); do
+    CHECK[i]=0
+  done
+
   J=0
   CORR=0
   CORR_WRONG=0
 
   for X in $GUESS; do
+
     for ((i = 0; i < LEN; i++)); do
-      if [[ ${ANS[i]} -eq $X && i -eq J ]]; then
+      if [[ ${ANS[i]} -eq $X && i -eq J && ${CHECK[i]} -eq 0 ]]; then
+        CHECK[i]=1
         ((CORR++))
         break
-      elif [[ ${ANS[i]} -eq $X ]]; then
+      elif [[ ${ANS[i]} -eq $X && ${CHECK[i]} -eq 0 ]]; then
         ((CORR_WRONG++))
         break
       fi
@@ -51,7 +59,7 @@ until [[ $CONT -eq 0 ]]; do
     ((J++))
   done
 
-  if [[ $CORR -eq 4 ]]; then
+  if [[ $CORR -eq $LEN ]]; then
     tput setaf 2
     echo You guessed all correct!
     echo It took $COUNT guesses!
